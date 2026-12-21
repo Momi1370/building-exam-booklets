@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TOPIC TITLE: Exam Reference</title>
+<!--
+  EXAM REFERENCE PAGE TEMPLATE  (skill: building-exam-reference-html)
+
+  How to use
+  1. Copy this file once per topic. Replace every [BRACKETED] placeholder.
+  2. Build ONE section, show it to the student, wait for approval, then do the rest.
+     The page grows section by section; never fill it in one autonomous shot.
+  3. Keep the numbering identical to the source ("1.1", "1.2" ...). The audit checks it.
+  4. Run:  python3 ../building-exam-recap-html/audit_page.py this_file.html --source booklet_sections.txt
+     after every edit. Fix FAILs before showing the student anything.
+
+  Things this shell already gets right, so do not undo them
+  - .wrap max-width is 1240px: a CEILING, so phones are unaffected, but a laptop is not a thin strip.
+  - Nav chips are sticky; the purpose index is section 0; every worked example is a <details class="q">.
+  - Callout taxonomy, one colour each: def, exam, trap, hook, prof.
+  - Light/dark follows the OS and the button overrides it. Change THEME_KEY below per topic.
+  - <details> nesting depth is 1 here. The answer layer later makes it 2 (audit allows that).
+-->
+<style>
+  :root{
+    --bg:#f7f6fa; --surface:#ffffff; --surface2:#efedf5; --line:#e0dcea;
+    --ink:#211d2b; --ink2:#4c4658; --muted:#6d6780;
+    --accent:#2f6fb5; --accent-soft:#e3eefa; --accent-ink:#1f4f86;
+    --amber:#b7791f; --amber-soft:#fbf1dc; --amber-ink:#8a5a10;
+    --green:#2f7d46; --green-soft:#e2f2e7; --green-ink:#1e5c31;
+    --red:#c0392b; --red-soft:#fbe6e3; --red-ink:#94271c;
+    --teal:#127e88; --teal-soft:#dcf0f1;
+    --shadow:0 1px 3px rgba(30,20,50,.08),0 6px 20px rgba(30,20,50,.06);
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:not([data-theme="light"]){
+      --bg:#15171c; --surface:#1d2027; --surface2:#262a33; --line:#323744;
+      --ink:#ecebf2; --ink2:#b4b6c4; --muted:#8c90a1;
+      --accent:#7fb2ee; --accent-soft:#1a2a40; --accent-ink:#a9cdf6;
+      --amber:#e0b055; --amber-soft:#33280f; --amber-ink:#f0cd85;
+      --green:#63c081; --green-soft:#16301f; --green-ink:#a7e2ba;
+      --red:#e8776a; --red-soft:#361a17; --red-ink:#f4b3ab;
+      --teal:#54bcc6; --teal-soft:#123033;
+      --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 22px rgba(0,0,0,.34);
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#15171c; --surface:#1d2027; --surface2:#262a33; --line:#323744;
+    --ink:#ecebf2; --ink2:#b4b6c4; --muted:#8c90a1;
+    --accent:#7fb2ee; --accent-soft:#1a2a40; --accent-ink:#a9cdf6;
+    --amber:#e0b055; --amber-soft:#33280f; --amber-ink:#f0cd85;
+    --green:#63c081; --green-soft:#16301f; --green-ink:#a7e2ba;
+    --red:#e8776a; --red-soft:#361a17; --red-ink:#f4b3ab;
+    --teal:#54bcc6; --teal-soft:#123033;
+    --shadow:0 1px 3px rgba(0,0,0,.4),0 6px 22px rgba(0,0,0,.34);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:1.2rem 1.15rem 4rem}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  header.top{padding:2.2rem 0 1.2rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+  .eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 .5rem}
+  h1{font-size:2.15rem;line-height:1.1;margin:0 0 .5rem;letter-spacing:-.02em;text-wrap:balance}
+  .lede{color:var(--ink2);font-size:1.02rem;margin:.3rem 0 0;max-width:72ch}
+
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.3rem 0 .4rem;position:sticky;top:0;z-index:20;background:var(--bg);padding:.55rem 0;border-bottom:1px solid var(--line)}
+  .chips a{font-size:.8rem;font-weight:600;color:var(--ink2);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.28rem .7rem}
+  .chips a:hover{border-color:var(--accent);color:var(--accent);text-decoration:none}
+
+  section{margin:2.4rem 0;scroll-margin-top:3.6rem}
+  h2{font-size:1.5rem;letter-spacing:-.01em;margin:0 0 .3rem;display:flex;align-items:baseline;gap:.6rem}
+  h2 .n{font-size:.85rem;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:7px;padding:.12rem .5rem;letter-spacing:.02em}
+  h3{font-size:1.12rem;margin:1.5rem 0 .4rem;color:var(--ink);scroll-margin-top:3.6rem}
+  .sub{color:var(--muted);font-size:.92rem;margin:.1rem 0 1rem}
+  p{margin:.5rem 0}
+
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+  table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.3rem 0}
+  thead th{background:var(--surface2);text-align:left;font-weight:700;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em;color:var(--ink2)}
+  th,td{border:1px solid var(--line);padding:.5rem .65rem;vertical-align:top}
+  tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface2) 45%,transparent)}
+  code{font-family:var(--mono);font-size:.86em;background:var(--surface2);padding:.05rem .32rem;border-radius:5px}
+  pre{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;overflow-x:auto;font-family:var(--mono);font-size:.85rem;line-height:1.5;margin:.7rem 0}
+
+  /* callout taxonomy: one colour each, same meaning on every page of the course */
+  .callout{border-radius:10px;padding:.7rem .9rem;margin:.8rem 0;border:1px solid;font-size:.92rem;scroll-margin-top:3.6rem}
+  .callout .lbl{display:block;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:.25rem}
+  .def {background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,var(--line))}  .def  .lbl{color:var(--accent-ink)}
+  .exam{background:var(--amber-soft); border-color:color-mix(in srgb,var(--amber) 40%,var(--line))}   .exam .lbl{color:var(--amber-ink)}
+  .trap{background:var(--red-soft);   border-color:color-mix(in srgb,var(--red) 40%,var(--line))}     .trap .lbl{color:var(--red-ink)}
+  .hook{background:var(--green-soft); border-color:color-mix(in srgb,var(--green) 40%,var(--line))}   .hook .lbl{color:var(--green-ink)}
+  .prof{background:var(--teal-soft);  border-color:color-mix(in srgb,var(--teal) 40%,var(--line))}    .prof .lbl{color:var(--teal)}
+
+  ul,ol{margin:.5rem 0;padding-left:1.3rem}
+  li{margin:.28rem 0}
+
+  /* every worked example and practice question is a click-to-reveal block */
+  details.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin:.5rem 0}
+  details.q>summary{cursor:pointer;padding:.6rem .8rem;font-weight:600;font-size:.92rem;list-style:none;display:flex;gap:.5rem;align-items:flex-start}
+  details.q>summary::-webkit-details-marker{display:none}
+  details.q>summary::before{content:"\25B8";color:var(--accent);font-weight:800;flex:none;margin-top:.05rem}
+  details.q[open]>summary::before{content:"\25BE"}
+  details.q>summary .tag{font-size:.64rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:.08rem .38rem;flex:none;margin-top:.08rem}
+  details.q .ans{padding:.1rem .9rem .8rem 2rem;font-size:.9rem;color:var(--ink2)}
+  details.q .ans b{color:var(--ink)}
+
+  .pillrow{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+  .pill{font-size:.72rem;font-weight:700;border-radius:6px;padding:.15rem .5rem}
+  .p-crit{background:var(--red-soft);color:var(--red-ink)}
+  .p-imp{background:var(--amber-soft);color:var(--amber-ink)}
+  .p-mod{background:var(--surface2);color:var(--ink2)}
+  .p-star{background:var(--accent-soft);color:var(--accent-ink)}
+
+  .themebtn{position:fixed;top:.9rem;right:.9rem;z-index:60;width:2.5rem;height:2.5rem;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.15rem;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow)}
+  .themebtn:hover{border-color:var(--accent)}
+  .themebtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  footer{margin-top:3rem;padding-top:1.2rem;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
+  @media print{.chips,.themebtn{display:none} details.q{break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<button id="themebtn" class="themebtn" type="button" aria-label="Toggle light or dark theme" title="Toggle light / dark">&#127769;</button>
+
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">[COURSE CODE] &middot; Topic [N]</p>
+  <h1>[Topic title]: Exam Reference</h1>
+  <p class="lede">[One or two sentences: what this topic is, which lecturer and book it comes from, and what the page is for. Name the exam styles it prepares for, in the course's own words.]</p>
+  <div class="pillrow" style="margin-top:.8rem">
+    <span class="pill p-crit">CRITICAL</span><span class="pill p-imp">IMPORTANT</span><span class="pill p-mod">MODERATE</span><span class="pill p-star">&#9733; confirmed exam question</span>
+  </div>
+</header>
+
+<!-- One chip per top-level section. Keep the order and numbers identical to the sections below. -->
+<nav class="chips">
+  <a href="#idx">0 &middot; Purpose index</a>
+  <a href="#s1">1 &middot; [First section]</a>
+  <a href="#s2">2 &middot; [Second section]</a>
+  <a href="#s3">3 &middot; [Practice and traps]</a>
+</nav>
+
+<!-- ===== 0 · PURPOSE INDEX =====
+     One line per numbered subsection, in the form "Purpose: ...". Exam prompts are phrased
+     as "what is the purpose of X", so this is the line the student writes. Link each entry
+     to the subsection heading (id="sN-M"), not just the section. -->
+<section id="idx">
+  <h2><span class="n">0</span>Purpose index, every idea, one line each</h2>
+  <p class="sub">[N] ideas live inside the [M] numbered subsections. Click a name to jump to it.</p>
+  <h3>[Lecture or group name]</h3>
+  <ul>
+    <li><a href="#s1-1"><b>[Concept A] (1.1)</b></a> &middot; Purpose: [what question this idea answers, in one line].</li>
+    <li><a href="#s1-2"><b>[Concept B] (1.2)</b></a> &middot; Purpose: [...].</li>
+    <li><a href="#s2-1"><b>[Concept C] (2.1)</b></a> &middot; Purpose: [...].</li>
+  </ul>
+</section>
+
+<!-- ===== 1 · THEORETICAL SECTION =====
+     Pattern: definition (verbatim from the lecturer), what it is NOT (everyday-sense trap),
+     the lecturer's own example, a compare/contrast table for anything easily confused,
+     one classification self-test in a <details class="q">. -->
+<section id="s1">
+  <h2><span class="n">1</span>[First section title]</h2>
+  <p class="sub">[One line: where this sits in the course and why the slide exists.]</p>
+
+  <h3 id="s1-1">1.1 [Concept A] <span class="pill p-crit">CRITICAL</span></h3>
+  <div class="callout def"><span class="lbl">Definition</span> [Lecturer's wording, verbatim. Add the book's fuller wording in a second sentence if it differs.]</div>
+  <p>[Two to four sentences in the student's own words, using course terminology only.]</p>
+  <div class="callout trap"><span class="lbl">Exam trap</span> [The everyday meaning of the term, and why using it loses the mark.]</div>
+  <div class="callout prof"><span class="lbl">Professor's note</span> [Something said only in class or in the recording, with its source.]</div>
+
+  <h3 id="s1-2">1.2 [Concept B] <span class="pill p-imp">IMPORTANT</span></h3>
+  <p>[Short explanation.]</p>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>[Concept A]</th><th>[Concept B]</th></tr></thead>
+    <tbody>
+      <tr><td><b>[Dimension 1]</b></td><td>[...]</td><td>[...]</td></tr>
+      <tr><td><b>[Dimension 2]</b></td><td>[...]</td><td>[...]</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout hook"><span class="lbl">Memory hook</span> [One line that makes the difference stick.]</div>
+
+  <details class="q"><summary><span class="tag">Classify</span>[A new, unseen mini-case. Which concept is this, and why?]</summary>
+    <div class="ans"><b>[Concept]</b>, because [the one property of the case that matches the definition]. It is not [the lookalike], because [the property that rules it out].</div>
+  </details>
+</section>
+
+<!-- ===== 2 · PROCEDURAL SECTION =====
+     Pattern: ONE full worked example PER VARIANT, same structure every time, in the exact
+     "formula" the grader expects (this kind of content lives or dies on fidelity, since the
+     exam is handwritten). Show every step; sequence and logic earn the marks. -->
+<section id="s2">
+  <h2><span class="n">2</span>[Second section title]</h2>
+  <p class="sub">[One line.]</p>
+
+  <h3 id="s2-1">2.1 [Technique] <span class="pill p-crit">CRITICAL</span> <span class="pill p-star">&#9733; confirmed exam question</span></h3>
+  <div class="callout exam"><span class="lbl">Key exam point</span> [What the grader checks, in one line.]</div>
+  <p><b>Formula:</b> <code>[formula exactly as the lecturer writes it]</code></p>
+
+  <details class="q"><summary><span class="tag">Worked</span>[Variant 1: the question as the exam would phrase it]</summary>
+    <div class="ans">
+<pre>Step 1  [what you do]        [working]
+Step 2  [what you do]        [working]
+Answer  [result with units / the sentence the grader wants]</pre>
+    </div>
+  </details>
+  <details class="q"><summary><span class="tag">Worked</span>[Variant 2: same shape, different case]</summary>
+    <div class="ans">
+<pre>Step 1  [...]
+Step 2  [...]
+Answer  [...]</pre>
+    </div>
+  </details>
+</section>
+
+<!-- ===== 3 · PRACTICE AND TRAPS =====
+     Pattern: every real exam question the student remembers or the sample paper contains,
+     in a click-to-reveal block, tagged with its question style. Then a trap list and a
+     one-screen cheat sheet. -->
+<section id="s3">
+  <h2><span class="n">3</span>Practice, traps and cheat sheet</h2>
+  <p class="sub">Answer on paper first, then open the block.</p>
+
+  <h3 id="s3-1">3.1 Example questions</h3>
+  <details class="q"><summary><span class="tag">Reproduce</span>[Question text]</summary>
+    <div class="ans">[Model answer in the course's words, with the example.]</div>
+  </details>
+  <details class="q"><summary><span class="tag">Apply</span>[Question text]</summary>
+    <div class="ans">[Model answer with every step shown.]</div>
+  </details>
+
+  <h3 id="s3-2">3.2 Traps</h3>
+  <ul>
+    <li>[Trap stated as a rule the student can apply, not as a warning.]</li>
+  </ul>
+
+  <h3 id="s3-3">3.3 Cheat sheet</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>If the question says</th><th>Reach for</th></tr></thead>
+    <tbody><tr><td>[phrasing as an exam writes it]</td><td>[framework and the one move that scores]</td></tr></tbody>
+  </table></div>
+</section>
+
+<footer>
+  <p><b>[Topic title]: Exam Reference.</b> Built from [lecturer's slides, book chapter, booklet]. The &#9728;/&#127769; button switches light and dark; it also follows your system setting.</p>
+</footer>
+
+</div>
+
+<script>
+(function(){
+  var THEME_KEY='exam-theme-topic-N';   /* change per topic so pages do not share a preference */
+  var root=document.documentElement, btn=document.getElementById('themebtn');
+  function isDark(t){ return t ? t==='dark' : (window.matchMedia && matchMedia('(prefers-color-scheme:dark)').matches); }
+  function apply(t){
+    if(t){ root.setAttribute('data-theme',t); } else { root.removeAttribute('data-theme'); }
+    var d=isDark(t);
+    btn.textContent=d ? '\u2600\uFE0F' : '\uD83C\uDF19';
+    btn.setAttribute('aria-label', d ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  var saved=null; try{ saved=localStorage.getItem(THEME_KEY); }catch(e){}
+  apply(saved);
+  btn.addEventListener('click',function(){
+    var next=isDark(root.getAttribute('data-theme')) ? 'light' : 'dark';
+    try{ localStorage.setItem(THEME_KEY,next); }catch(e){}
+    apply(next);
+  });
+  /* links to a collapsed block open it (needed once answers are collapsed) */
+  function openTarget(){
+    var h=location.hash; if(!h||h.length<2) return;
+    var el=document.getElementById(h.slice(1));
+    if(el && el.tagName==='DETAILS'){ el.open=true; el.scrollIntoView({block:'start'}); }
+  }
+  window.addEventListener('hashchange',openTarget); openTarget();
+})();
+</script>
+</body>
+</html>
